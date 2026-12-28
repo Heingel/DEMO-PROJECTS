@@ -47,8 +47,11 @@ make test
 
 - `node tools/test_browser.js` teste la logique navigateur avec un DOM/canvas simulé et valide le monobloc.
 - `python3 tools/test_c64_py65.py` exécute le binaire 6502 sous py65 : titre, entrée, déplacement, balise et victoire.
+- `python3 tools/validate_artifacts.py` vérifie le monobloc HTML, le stub et la taille du D64, ainsi que l’en-tête et la décompression RLE du NEX.
 - `python3 tools/test_next.py` (`make test-next`) génère le script JNEXT avec les adresses du build et vérifie la victoire Next.
 - La capture Next peut être reproduite avec les options `--delayed-screenshot` de JNEXT.
+
+Le workflow [GitHub Actions](../.github/workflows/emberwild.yml) installe les dépendances et exécute `make test` puis `make test-next` sur Ubuntu 24.04.
 
 ## Émulation Next
 

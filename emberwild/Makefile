@@ -29,6 +29,7 @@ disk: c64
 test: all
 	node tools/test_browser.js
 	python3 tools/test_c64_py65.py
+	python3 tools/validate_artifacts.py
 
 test-next: next
 	python3 tools/test_next.py

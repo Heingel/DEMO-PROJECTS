@@ -1,5 +1,7 @@
 from pathlib import Path
+import os
 import re
+import shutil
 import subprocess
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -27,7 +29,7 @@ on frame 750 do
   exit 0
 end
 """)
-jn = ROOT / "tools/src/jnext/build/gui-release-non-pgo/jnext"
+jn = os.environ.get("JNEXT_BIN") or shutil.which("jnext") or ROOT / "tools/src/jnext/build/gui-release-non-pgo/jnext"
 command = [
     str(jn), "--headless", "--no-sdcard", "--load", str(ROOT / "dist/next/emberwild.nex"),
     "--delayed-keypress-frames", "250", "ENTER", "--script", str(script), "--silent",
