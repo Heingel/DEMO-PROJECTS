@@ -1,0 +1,4 @@
+build/*
+!build/neon_strike.nex
+__pycache__/
+*.pyc
