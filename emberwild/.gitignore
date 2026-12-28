@@ -1,0 +1,13 @@
+build/
+tools/src/
+tools/python/
+tools/jnext-root/
+tools/__pycache__/
+tools/*.deb
+tools/*.log
+tools/*.pid
+src/c64/*.o
+roms/C64/*
+!roms/C64/README.md
+roms/DRIVES/*
+!roms/DRIVES/README.md
