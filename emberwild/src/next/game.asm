@@ -65,17 +65,21 @@ set_object_field:
     ret
 
 tile_at:
+    cp 160
+    jr nc,tile_outside
     ld c,a
     ld a,b
-    rrca
-    rrca
-    rrca
+    cp 96
+    jr nc,tile_outside
+    srl a
+    srl a
+    srl a
     and $1F
     ld b,a
     ld a,c
-    rrca
-    rrca
-    rrca
+    srl a
+    srl a
+    srl a
     and $1F
     ld c,a
     ld hl,0
@@ -94,6 +98,9 @@ tile_index_done:
     ld de,map_data
     add hl,de
     ld a,(hl)
+    ret
+tile_outside:
+    ld a,'#'
     ret
 
 blocked:
@@ -465,7 +472,8 @@ update_game:
     jr z,update_time_up
     dec a
     ld (time_seconds),a
-    jr update_no_second
+    or a
+    jr nz,update_no_second
 update_time_up:
     ld a,3
     ld (state),a

@@ -66,6 +66,15 @@ loop_offset = raw.find(jsr_wait, main - 0x2000)
 assert loop_offset >= 0, "main loop not found"
 main_loop = 0x2000 + loop_offset
 
+def sync_main():
+    assert until(lambda: mpu.pc == main_loop, 300000), "main loop synchronization failed"
+
+def set_player(x, y):
+    mem[labels["_player_x"]] = (x << 4) & 0xFF
+    mem[labels["_player_x"] + 1] = (x << 4) >> 8
+    mem[labels["_player_y"]] = (y << 4) & 0xFF
+    mem[labels["_player_y"] + 1] = (y << 4) >> 8
+
 run(300000)
 assert state() == 0
 assert mem[0xE000:0xE000 + 8000] == list((ROOT / "assets/generated/c64_title_bitmap.bin").read_bytes())
@@ -95,4 +104,44 @@ mem[labels["_player_y"] + 1] = (8 << 4) >> 8
 mem[labels["_time_frames"]] = 6000
 mem[labels["_time_frames"] + 1] = 0
 assert until(lambda: state() == 2, 300000), "victory transition failed"
-print("C64 py65 title, input, movement, beacon and victory OK")
+
+sync_main()
+pressed.add((0xFB, 0x02))
+assert until(lambda: state() == 1, 1000000), "restart from victory failed"
+pressed.clear()
+run(150000)
+assert mem[labels["_hearts"]] == 3 and 0 < word("_time_frames") <= 6000
+
+pressed.add((0xFE, 0x02))
+run(100000)
+pressed.clear()
+run(100000)
+paused_time = word("_time_frames")
+run(200000)
+assert word("_time_frames") == paused_time, "pause did not stop the timer"
+pressed.add((0xFE, 0x02))
+run(100000)
+pressed.clear()
+assert until(lambda: word("_time_frames") < paused_time, 300000), "unpause did not resume the timer"
+
+sync_main()
+ember = labels["_objects"] + 3 * 16
+set_player(mem[ember], mem[ember + 1])
+assert until(lambda: mem[labels["_ember_collected"]] == 1, 300000), "ember collection failed"
+
+sync_main()
+mem[labels["_time_frames"]] = 1
+mem[labels["_time_frames"] + 1] = 0
+assert until(lambda: state() == 3, 300000), "timeout did not cause defeat"
+
+sync_main()
+pressed.add((0xFB, 0x02))
+assert until(lambda: state() == 1, 1000000), "restart from timeout failed"
+pressed.clear()
+run(150000)
+sync_main()
+mem[labels["_hearts"]] = 1
+wisp = labels["_objects"] + 6 * 16
+set_player(mem[wisp], mem[wisp + 1])
+assert until(lambda: state() == 3, 300000), "wisp collision did not cause game over"
+print("C64 py65 title, input, movement, objects, pause and end states OK")

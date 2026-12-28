@@ -198,6 +198,7 @@
       }
     });
     game.wisps.forEach(wisp => updateWisp(wisp, dt));
+    if (state !== "play") return;
     const lit = game.beacons.filter(beacon => beacon.lit).length;
     const distance = Math.hypot(game.player.x + 4 - game.start.x, game.player.y + 4 - game.start.y);
     if (lit === 3 && distance < 7) {
@@ -294,6 +295,7 @@
   window.addEventListener("keydown", event => {
     const key = keyName(event);
     if (["arrowleft", "arrowright", "arrowup", "arrowdown", " "].includes(key)) event.preventDefault();
+    if (event.repeat) return;
     keys.add(key);
     if (key === "enter") {
       if (state === "title") {
