@@ -1,0 +1,39 @@
+name: Emberwild CI
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+      - "vibe/**"
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: emberwild
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install native build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y make cc65 z80asm vice
+      - name: Install Python dependencies
+        run: python -m pip install pillow py65
+      - name: Install JNEXT
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download v1.5.46 --repo jorgegv/jnext --pattern jnext_1.5.46_ubuntu24.04_amd64.deb --dir /tmp
+          sudo apt-get install -y /tmp/jnext_1.5.46_ubuntu24.04_amd64.deb
+      - name: Build and test all targets
+        run: make test
+      - name: Test Next victory with JNEXT
+        run: make test-next
